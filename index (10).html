@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA-AI — Platform AI Chat, Gambar & Video</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-card: #111827;
+            --bg-input: #1f2937;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #8b5cf6;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #374151;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: linear-gradient(90deg, #0f172a, #1e1b4b);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .badge {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+        nav.tabs {
+            display: flex;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 14px 8px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            color: #60a5fa;
+            border-bottom-color: #60a5fa;
+            background: rgba(59, 130, 246, 0.08);
+        }
+        main {
+            flex: 1;
+            max-width: 780px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+        .panel.active {
+            display: flex;
+        }
+        .chat-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            min-height: 360px;
+            max-height: 56vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg {
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 85%;
+            line-height: 1.45;
+            font-size: 0.93rem;
+            word-wrap: break-word;
+        }
+        .msg.ai {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            align-self: flex-start;
+        }
+        .msg.user {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            align-self: flex-end;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+        input[type="text"], textarea, select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+        }
+        button.action-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-weight: 600;
+            font-size: 0.93rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        button.action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .preview-area {
+            background-color: #0b1120;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            min-height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 16px;
+            color: var(--text-muted);
+            overflow: hidden;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .preview-area img {
+            max-width: 100%;
+            border-radius: 10px;
+            display: block;
+        }
+        .note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .video-storyboard {
+            text-align: left;
+            width: 100%;
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        footer {
+            text-align: center;
+            padding: 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">NEXORA-AI</div>
+        <span class="badge">Web App v1.0</span>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-btn active" onclick="switchTab('chat', this)">AI Chat</button>
+        <button class="tab-btn" onclick="switchTab('image', this)">Image Generator</button>
+        <button class="tab-btn" onclick="switchTab('video', this)">Video Maker</button>
+    </nav>
+
+    <main>
+        <!-- AI CHAT PANEL -->
+        <section id="panel-chat" class="panel active">
+            <div id="chat-box" class="chat-box">
+                <div class="msg ai">Halo! Selamat datang di <strong>NEXORA-AI</strong>. Tanyakan apa saja, minta ide konten, atau buat konsep gambar dan video di sini.</div>
+            </div>
+            <div class="input-row">
+                <input type="text" id="chat-input" placeholder="Ketik pesan ke NEXORA-AI..." onkeydown="if(event.key==='Enter') sendChat()">
+                <button class="action-btn" onclick="sendChat()">Kirim</button>
+            </div>
+        </section>
+
+        <!-- IMAGE GENERATOR PANEL -->
+        <section id="panel-image" class="panel">
+            <div class="card">
+                <label for="img-prompt"><strong>Deskripsi Gambar (Prompt)</strong></label>
+                <textarea id="img-prompt" rows="3" placeholder="Contoh: Kota futuristik malam hari dengan lampu neon biru, gaya sinematik 4K..."></textarea>
+                <div class="input-row">
+                    <select id="img-style">
+                        <option value="cinematic digital art, highly detailed">Gaya Sinematik</option>
+                        <option value="anime illustration, vibrant colors">Gaya Anime</option>
+                        <option value="photorealistic, 8k photography">Fotorealistis</option>
+                        <option value="3d render, isometric">3D Render</option>
+                    </select>
+                    <button id="btn-gen-img" class="action-btn" onclick="generateImage()">Buat Gambar</button>
+                </div>
+                <p class="note">*Membutuhkan koneksi internet aktif untuk memuat hasil gambar dari layanan generator.</p>
+            </div>
+            <div id="img-preview" class="preview-area">
+                Hasil gambar AI akan muncul di sini.
+            </div>
+        </section>
+
+        <!-- VIDEO MAKER PANEL -->
+        <section id="panel-video" class="panel">
+            <div class="card">
+                <label for="vid-prompt"><strong>Konsep / Ide Video</strong></label>
+                <textarea id="vid-prompt" rows="3" placeholder="Contoh: Video pendek promosi kopi kekinian berdurasi 15 detik..."></textarea>
+                <div class="input-row">
+                    <select id="vid-duration">
+                        <option value="15 detik (Reels / TikTok)">15 Detik (Shorts/Reels)</option>
+                        <option value="30 detik (Promosi Produk)">30 Detik (Promosi)</option>
+                        <option value="60 detik (Edukasi / Cerita)">60 Detik (Cerita)</option>
+                    </select>
+                    <button class="action-btn" onclick="generateVideoPlan()">Buat Konsep Video</button>
+                </div>
+            </div>
+            <div id="vid-preview" class="preview-area">
+                Storyboard & adegan video otomatis akan tampil di sini.
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        NEXORA-AI &bull; Platform AI Chat, Gambar &amp; Video
+    </footer>
+
+    <script>
+        function switchTab(name, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('panel-' + name).classList.add('active');
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const box = document.getElementById('chat-box');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'msg user';
+            userDiv.textContent = text;
+            box.appendChild(userDiv);
+            input.value = '';
+
+            setTimeout(() => {
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'msg ai';
+                aiDiv.innerHTML = buildSmartReply(text);
+                box.appendChild(aiDiv);
+                box.scrollTop = box.scrollHeight;
+            }, 350);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function buildSmartReply(q) {
+            const lower = q.toLowerCase();
+            if (lower.includes('halo') || lower.includes('hai') || lower.includes('p')) {
+                return 'Halo! Ada yang bisa <strong>NEXORA-AI</strong> bantu hari ini? Kamu bisa coba tab <em>Image Generator</em> atau <em>Video Maker</em> di atas juga.';
+            }
+            if (lower.includes('gambar') || lower.includes('foto')) {
+                return 'Untuk membuat gambar dari teks, ketuk tab <strong>Image Generator</strong> di atas, tulis deskripsi gambar yang kamu inginkan, lalu tekan <strong>Buat Gambar</strong>.';
+            }
+            if (lower.includes('video')) {
+                return 'Buka tab <strong>Video Maker</strong> di bagian atas untuk menyusun skrip dan storyboard adegan video secara instan.';
+            }
+            return '<strong>NEXORA-AI:</strong> Ide menarik mengenai "<em>' + escapeHtml(q) + '</em>". Kamu dapat mengembangkannya menjadi konten visual di tab <strong>Image Generator</strong> atau menyusun alur adegannya di <strong>Video Maker</strong>.';
+        }
+
+        function generateImage() {
+            const prompt = document.getElementById('img-prompt').value.trim();
+            const style = document.getElementById('img-style').value;
+            const preview = document.getElementById('img-preview');
+            const btn = document.getElementById('btn-gen-img');
+
+            if (!prompt) {
+                alert('Silakan tulis deskripsi gambar terlebih dahulu.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+            preview.innerHTML = 'Sedang membuat gambar menggunakan internet...';
+
+            const fullPrompt = encodeURIComponent(prompt + ', ' + style);
+            const seed = Math.floor(Math.random() * 100000);
+            const imgUrl = `https://image.pollinations.ai/prompt/${fullPrompt}?width=768&height=768&seed=${seed}&nologo=true`;
+
+            const img = new Image();
+            img.onload = function () {
+                preview.innerHTML = '';
+                preview.appendChild(img);
+                const link = document.createElement('a');
+                link.href = imgUrl;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.style.color = '#60a5fa';
+                link.style.fontSize = '0.85rem';
+                link.textContent = 'Buka Gambar Ukuran Penuh';
+                preview.appendChild(link);
+                btn.disabled = false;
+                btn.textContent = 'Buat Gambar';
+            };
+            img.onerror = function () {
+                preview.innerHTML = 'Gagal memuat gambar. Pastikan koneksi internet kamu aktif lalu coba lagi.';
+                btn.disabled = false;
+                btn.textContent = 'Buat Gambar';
+            };
+            img.src = imgUrl;
+        }
+
+        function generateVideoPlan() {
+            const idea = document.getElementById('vid-prompt').value.trim();
+            const duration = document.getElementById('vid-duration').value;
+            const preview = document.getElementById('vid-preview');
+
+            if (!idea) {
+                alert('Tulis ide atau konsep video terlebih dahulu.');
+                return;
+            }
+
+            preview.innerHTML = `
+                <div class="video-storyboard">
+                    <strong>Storyboard NEXORA-AI (${escapeHtml(duration)})</strong><br><br>
+                    <strong>Topik:</strong> ${escapeHtml(idea)}<br><br>
+                    <strong>1. Pembuka (Hook):</strong> Visual utama yang langsung menarik perhatian sesuai tema "${escapeHtml(idea)}" dengan teks judul besar.<br>
+                    <strong>2. Isi Utama:</strong> Transisi cepat menampilkan detail, manfaat, atau alur cerita inti dengan musik latar dinamis.<br>
+                    <strong>3. Penutup (CTA):</strong> Ringkasan singkat dan ajakan interaksi di akhir layar.
+                </div>
+            `;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+            });
+        }
+    </script>
+</body>
+</html>
